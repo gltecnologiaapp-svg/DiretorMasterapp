@@ -23,7 +23,7 @@
       --texto: #0F172A;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -160,6 +160,11 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .btn-azul { background: var(--azul); }
@@ -359,7 +364,7 @@
 </head>
 <body>
   <div class="container">
-    <!-- Tela de ativação inicial oculta por senha -->
+    <!-- Tela de ativação por senha no Firebase -->
     <div id="telaBloqueio" class="lock-wrap hidden">
       <div class="card lock-card">
         <div>
@@ -367,13 +372,13 @@
         </div>
         <div class="header-title" style="color:var(--cabecalho);">App Diretor Master</div>
         <p style="font-size:13px;color:var(--azul);">
-          Digite a senha para ativar o aplicativo. Após ativado, não será necessário digitar novamente, exceto se limpar os dados do navegador.
+          Digite a senha de licença para ativar o aplicativo. Após ativado, não será necessário digitar novamente neste aparelho.
         </p>
         <div>
           <label class="field-label" for="inputSenhaAtivacao">Senha de ativação</label>
           <input type="password" id="inputSenhaAtivacao" autocomplete="off" placeholder="Digite a senha" />
         </div>
-        <div id="erroSenha" class="erro-texto hidden">Senha incorreta. Tente novamente.</div>
+        <div id="erroSenha" class="erro-texto hidden"></div>
         <button type="button" class="btn btn-verde btn-full" id="btnAtivarApp">Ativar Aplicativo</button>
         <div class="rodape">Projeto Lider Luiz Eduardo — Versão 2.0</div>
       </div>
@@ -488,9 +493,84 @@
   </div>
 
   <script>
-    const SENHA_ATIVACAO = "Diretordbv1234";
-    const STORAGE_KEY = "diretor_master_html_v2_state";
+    const FIREBASE_URL = 'https://gl-tecnologia-licencas-default-rtdb.firebaseio.com';
+    const APP_ESPERADO = 'MASTER';
+    const CHAVE_LOCAL = `gl_ativado_${APP_ESPERADO}_v1`;
+    const STORAGE_KEY = 'diretor_master_html_v2_state';
     const PONTOS_AMIGO = 500;
+
+    function obterDeviceIdWeb() {
+      let id = localStorage.getItem('gl_device_id_v1');
+      if (!id) {
+        id = 'WEB-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+        localStorage.setItem('gl_device_id_v1', id);
+      }
+      return id;
+    }
+
+    async function validarSenhaNoFirebase(senhaDigitada) {
+      const senha = senhaDigitada.trim().toUpperCase();
+      if (!senha) {
+        return { ok: false, motivo: 'Informe a senha de ativação.' };
+      }
+
+      const deviceId = obterDeviceIdWeb();
+      const deviceKey = deviceId.replace(/[.#$/[\]]/g, '_');
+      const endpoint = `${FIREBASE_URL}/licencas/${encodeURIComponent(senha)}.json`;
+
+      const resp = await fetch(endpoint);
+      const dados = await resp.json();
+
+      if (!dados) {
+        return { ok: false, motivo: 'Senha inválida ou pagamento ainda não liberado.' };
+      }
+
+      if (dados.app_codigo && dados.app_codigo !== APP_ESPERADO) {
+        return { ok: false, motivo: `Esta senha é para ${dados.aplicativo || dados.app_codigo}, não para este app.` };
+      }
+
+      const limite = Number(dados.limite_apps || 0);
+      const aparelhos = dados.aparelhos || {};
+      const usadosAtual = Number(dados.usados || 0);
+
+      if (aparelhos[deviceKey]) {
+        localStorage.setItem(CHAVE_LOCAL, JSON.stringify({ senha, app: APP_ESPERADO }));
+        return { ok: true, motivo: 'Aparelho já ativado.' };
+      }
+
+      if (usadosAtual >= limite) {
+        return { ok: false, motivo: `Limite atingido (${usadosAtual}/${limite} aparelhos).` };
+      }
+
+      const novoUsados = usadosAtual + 1;
+      aparelhos[deviceKey] = {
+        device_id: deviceId,
+        app: APP_ESPERADO,
+        ativado_em: new Date().toISOString()
+      };
+
+      await fetch(endpoint, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          usados: novoUsados,
+          bloqueada: novoUsados >= limite,
+          aparelhos
+        })
+      });
+
+      localStorage.setItem(CHAVE_LOCAL, JSON.stringify({ senha, app: APP_ESPERADO }));
+      return { ok: true, motivo: `Ativado (${novoUsados}/${limite}).` };
+    }
+
+    function appJaEstaAtivado() {
+      try {
+        const salvo = JSON.parse(localStorage.getItem(CHAVE_LOCAL) || 'null');
+        return Boolean(salvo && salvo.senha && salvo.app === APP_ESPERADO);
+      } catch (_) {
+        return false;
+      }
+    }
 
     const CARGOS_ORDEM = [
       { key: "CONSELHEIRO", label: "Conselheiro(a)", singular: "Conselheiro", ordem: 1, hor: 30, mat: 30, cor: "#1565C0" },
@@ -500,7 +580,6 @@
     ];
 
     const estadoPadrao = {
-      ativado: false,
       nomeDiretor: "",
       nomeClube: "",
       unidades: [],
@@ -982,15 +1061,32 @@
     }
 
     function iniciarEventosUi() {
-      document.getElementById("btnAtivarApp").addEventListener("click", () => {
-        const digitada = document.getElementById("inputSenhaAtivacao").value;
-        if (digitada === SENHA_ATIVACAO) {
-          state.ativado = true;
-          salvarEstado();
-          mostrarApp();
-        } else {
-          document.getElementById("erroSenha").classList.remove("hidden");
+      const btnAtivar = document.getElementById("btnAtivarApp");
+      const inputSenha = document.getElementById("inputSenhaAtivacao");
+      const erroSenha = document.getElementById("erroSenha");
+
+      async function tentarAtivar() {
+        btnAtivar.disabled = true;
+        erroSenha.classList.add("hidden");
+        try {
+          const res = await validarSenhaNoFirebase(inputSenha.value);
+          if (res.ok) {
+            mostrarApp();
+          } else {
+            erroSenha.textContent = res.motivo;
+            erroSenha.classList.remove("hidden");
+          }
+        } catch (_) {
+          erroSenha.textContent = "Erro de conexão ao validar a senha no Firebase.";
+          erroSenha.classList.remove("hidden");
+        } finally {
+          btnAtivar.disabled = false;
         }
+      }
+
+      btnAtivar.addEventListener("click", tentarAtivar);
+      inputSenha.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") tentarAtivar();
       });
 
       const inputDir = document.getElementById("inputDiretor");
@@ -1129,7 +1225,7 @@
     }
 
     iniciarEventosUi();
-    if (state.ativado) {
+    if (appJaEstaAtivado()) {
       mostrarApp();
     } else {
       document.getElementById("telaBloqueio").classList.remove("hidden");
