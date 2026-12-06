@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Diretor Master</title>
+  <style>
+    :root {
+      --cabecalho: #0D2B52;
+      --ouro: #FFB300;
+      --azul: #1565C0;
+      --azul-claro: #E3F2FD;
+      --violeta-claro: #EDE7F6;
+      --ambar-claro: #FFF8E1;
+      --verde: #2E7D32;
+      --verde-claro: #E8F5E9;
+      --roxo: #6A1B9A;
+      --ciano: #00838F;
+      --laranja: #EF6C00;
+      --vermelho: #C62828;
+      --fundo: #F4F6FA;
+      --borda: #CBD5E1;
+      --texto: #0F172A;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--fundo);
+      color: var(--texto);
+      padding: 12px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid rgba(21, 101, 192, 0.22);
+      box-shadow: 0 1px 3px rgba(13, 43, 82, 0.06);
+    }
+
+    .header-card {
+      background: var(--cabecalho);
+      color: #FFFFFF;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+
+    .header-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .header-sub-info {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 2px;
+    }
+
+    .header-status {
+      font-size: 12px;
+      color: var(--ouro);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cabecalho);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--borda);
+      background: #FFFFFF;
+      color: var(--texto);
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.azul { background: var(--azul-claro); color: var(--azul); }
+    .tab-btn.azul.active { background: var(--azul); color: #FFFFFF; }
+    .tab-btn.roxo { background: var(--violeta-claro); color: var(--roxo); }
+    .tab-btn.roxo.active { background: var(--roxo); color: #FFFFFF; }
+    .tab-btn.ouro { background: var(--ambar-claro); color: var(--laranja); }
+    .tab-btn.ouro.active { background: var(--laranja); color: #FFFFFF; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-azul { background: var(--azul); }
+    .btn-verde { background: var(--verde); }
+    .btn-ciano { background: var(--ciano); }
+    .btn-laranja { background: var(--laranja); }
+    .btn-roxo { background: var(--roxo); }
+    .btn-vermelho { background: var(--vermelho); }
+    .btn-full { width: 100%; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .painel-acoes {
+      background: var(--azul-claro);
+      border-color: rgba(21, 101, 192, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quadro-estrelas {
+      background: var(--ambar-claro);
+      border: 2px solid var(--ouro);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .destaque-unidade {
+      background: var(--cabecalho);
+      color: #FFFFFF;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .progress-bg {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+    }
+
+    .progress-bg.claro {
+      background: var(--azul-claro);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--ouro);
+    }
+
+    .progress-fill.verde {
+      background: var(--verde);
+    }
+
+    .cargo-card {
+      border-radius: 10px;
+      padding: 10px;
+      background: #FFFFFF;
+      border: 1px solid rgba(13, 43, 82, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .unidade-card {
+      border-radius: 14px;
+      padding: 12px;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(21, 101, 192, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .unidade-card.primeiro {
+      background: var(--ambar-claro);
+      border-color: var(--ouro);
+    }
+
+    .grupo-cargo {
+      background: var(--verde-claro);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .membro-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FFFFFF;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--azul-claro);
+      color: var(--azul);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .lock-wrap {
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lock-card {
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 1.5px solid var(--cabecalho);
+    }
+
+    .erro-texto {
+      color: var(--vermelho);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    canvas.assinatura-canvas {
+      width: 100%;
+      height: 130px;
+      border: 1.5px solid var(--roxo);
+      border-radius: 10px;
+      background: #FFFFFF;
+      touch-action: none;
+    }
+
+    .traco-preview {
+      width: 100%;
+      height: 70px;
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      background: #F8FAFC;
+    }
+
+    .rodape {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cabecalho);
+      padding: 6px 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .card, .unidade-card, .quadro-estrelas, .grupo-cargo {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Tela de ativação inicial oculta por senha -->
+    <div id="telaBloqueio" class="lock-wrap hidden">
+      <div class="card lock-card">
+        <div>
+          <img src="diretormas.png" alt="Logo App Diretor Master" class="header-logo" style="width:72px;height:72px;" />
+        </div>
+        <div class="header-title" style="color:var(--cabecalho);">App Diretor Master</div>
+        <p style="font-size:13px;color:var(--azul);">
+          Digite a senha para ativar o aplicativo. Após ativado, não será necessário digitar novamente, exceto se limpar os dados do navegador.
+        </p>
+        <div>
+          <label class="field-label" for="inputSenhaAtivacao">Senha de ativação</label>
+          <input type="password" id="inputSenhaAtivacao" autocomplete="off" placeholder="Digite a senha" />
+        </div>
+        <div id="erroSenha" class="erro-texto hidden">Senha incorreta. Tente novamente.</div>
+        <button type="button" class="btn btn-verde btn-full" id="btnAtivarApp">Ativar Aplicativo</button>
+        <div class="rodape">Projeto Lider Luiz Eduardo — Versão 2.0</div>
+      </div>
+    </div>
+
+    <!-- Aplicação principal -->
+    <div id="appPrincipal" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+      <header class="card header-card">
+        <img src="diretormas.png" alt="Logo App Diretor Master" class="header-logo" />
+        <div>
+          <div class="header-title">App Diretor Master</div>
+          <div id="resumoIdentificacao" class="header-sub-info hidden"></div>
+          <div id="resumoContadores" class="header-status">0 unidade(s) • 0 evento(s)</div>
+        </div>
+      </header>
+
+      <section class="card form-grid no-print">
+        <div>
+          <label class="field-label" for="inputDiretor">Nome do diretor</label>
+          <input type="text" id="inputDiretor" placeholder="Digite o nome do diretor" />
+        </div>
+        <div>
+          <label class="field-label" for="inputClube">Nome do clube</label>
+          <input type="text" id="inputClube" placeholder="Digite o nome do clube" />
+        </div>
+      </section>
+
+      <nav class="tabs no-print">
+        <button type="button" class="tab-btn azul active" data-aba="0">Ranking 5 Estrelas</button>
+        <button type="button" class="tab-btn roxo" data-aba="1">Eventos e PDF</button>
+        <button type="button" class="tab-btn ouro" data-aba="2">Cinco Estrelas</button>
+      </nav>
+
+      <!-- Aba 0: Ranking -->
+      <div id="aba0" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card painel-acoes no-print">
+          <input type="file" id="inputBackupsJson" accept=".json,application/json" multiple class="hidden" />
+          <button type="button" class="btn btn-azul btn-full" id="btnPuxarBackups">
+            Puxar Backups dos Conselheiros (.json)
+          </button>
+          <div class="row-2">
+            <button type="button" class="btn btn-verde" id="btnImprimirRanking">
+              Imprimir / PDF
+            </button>
+            <button type="button" class="btn btn-vermelho" id="btnLimparTudo">
+              Limpar Tudo
+            </button>
+          </div>
+        </div>
+
+        <div id="conteudoRanking" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <!-- Aba 1: Eventos e PDF -->
+      <div id="aba1" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card no-print" style="background:var(--violeta-claro);display:flex;flex-direction:column;gap:8px;">
+          <div style="font-weight:700;color:var(--roxo);">Eventos — Foto, Assinaturas e Relatório PDF</div>
+          <div>
+            <label class="field-label" for="nomeEvento">Nome do evento</label>
+            <input type="text" id="nomeEvento" placeholder="Nome do evento" />
+          </div>
+          <div>
+            <label class="field-label" for="dataEvento">Data do evento</label>
+            <input type="date" id="dataEvento" />
+          </div>
+          <div>
+            <label class="field-label" for="resumoEvento">Descrição / relatório do evento</label>
+            <textarea id="resumoEvento" placeholder="Descrição ou resumo do evento"></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="fotoEventoInput">Foto do evento</label>
+            <input type="file" id="fotoEventoInput" accept="image/*" />
+          </div>
+          <div>
+            <label class="field-label" for="nomeAssinante">Assinatura do evento</label>
+            <input type="text" id="nomeAssinante" placeholder="Nome de quem assina" style="margin-bottom:6px;" />
+            <canvas id="canvasAssinatura" class="assinatura-canvas" width="500" height="130"></canvas>
+            <div class="row-2" style="margin-top:6px;">
+              <button type="button" class="btn btn-roxo" id="btnAddAssinatura">Adicionar Assinatura</button>
+              <button type="button" class="btn btn-vermelho" id="btnLimparTraco">Limpar Quadro</button>
+            </div>
+            <div id="listaAssinaturasRascunho" style="font-size:12px;margin-top:6px;font-weight:600;"></div>
+          </div>
+          <button type="button" class="btn btn-verde btn-full" id="btnSalvarEvento">Salvar Evento</button>
+        </div>
+
+        <div id="listaEventos" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <!-- Aba 2: Cinco Estrelas -->
+      <div id="aba2" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card quadro-estrelas">
+          <div style="font-weight:700;color:var(--cabecalho);">★★★★★ Cinco Estrelas — Valor Total e Porcentagens</div>
+          <div style="font-size:12px;color:var(--azul);">
+            Informe o valor total de 5 estrelas e, de 5 até 1 estrela, preencha o valor em pontos e a porcentagem (%).
+          </div>
+          <div>
+            <label class="field-label" for="valorTotal5Estrelas">Valor total de 5 estrelas (pontos)</label>
+            <input type="number" id="valorTotal5Estrelas" placeholder="Ex.: 7536" />
+          </div>
+        </div>
+
+        <div id="camposFaixasEstrelas" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+        <button type="button" class="btn btn-verde btn-full no-print" id="btnSalvarEstrelas">
+          Salvar Valores e Porcentagens
+        </button>
+      </div>
+
+      <footer class="rodape">Projeto Lider Luiz Eduardo — Versão 2.0</footer>
+    </div>
+  </div>
+
+  <script>
+    const SENHA_ATIVACAO = "Diretordbv1234";
+    const STORAGE_KEY = "diretor_master_html_v2_state";
+    const PONTOS_AMIGO = 500;
+
+    const CARGOS_ORDEM = [
+      { key: "CONSELHEIRO", label: "Conselheiro(a)", singular: "Conselheiro", ordem: 1, hor: 30, mat: 30, cor: "#1565C0" },
+      { key: "CAPITAO", label: "Capitão(ã)", singular: "Capitão", ordem: 2, hor: 25, mat: 30, cor: "#6A1B9A" },
+      { key: "SECRETARIO", label: "Secretário(a) de Unidade", singular: "Secretário", ordem: 3, hor: 25, mat: 30, cor: "#00838F" },
+      { key: "DESBRAVADOR", label: "Desbravador(a)", singular: "Desbravador", ordem: 4, hor: 20, mat: 30, cor: "#2E7D32" }
+    ];
+
+    const estadoPadrao = {
+      ativado: false,
+      nomeDiretor: "",
+      nomeClube: "",
+      unidades: [],
+      eventos: [],
+      configEstrelas: {
+        valorTotal5: "",
+        faixas: [
+          { estrelas: 5, valor: "", pct: "100" },
+          { estrelas: 4, valor: "", pct: "70" },
+          { estrelas: 3, valor: "", pct: "50" },
+          { estrelas: 2, valor: "", pct: "30" },
+          { estrelas: 1, valor: "", pct: "10" }
+        ]
+      }
+    };
+
+    let state = carregarEstado();
+    let fotoEventoBase64 = null;
+    let tracosRascunho = [];
+    let tracoAtual = [];
+    let desenhando = false;
+
+    function carregarEstado() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(estadoPadrao);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(estadoPadrao),
+          ...parsed,
+          configEstrelas: {
+            ...structuredClone(estadoPadrao.configEstrelas),
+            ...(parsed.configEstrelas || {})
+          }
+        };
+      } catch {
+        return structuredClone(estadoPadrao);
+      }
+    }
+
+    function salvarEstado() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      atualizarCabecalho();
+    }
+
+    function resolverCargo(rawCargo) {
+      const u = String(rawCargo || "").toUpperCase();
+      if (["CNS", "CONSELHEIRO", "CONSELHEIRO(A)"].includes(u)) return CARGOS_ORDEM[0];
+      if (["CAP", "CAPITAO", "CAPITÃO(Ã)"].includes(u)) return CARGOS_ORDEM[1];
+      if (["SEC", "SECRETARIO", "SECRETÁRIO(A) DE UNIDADE"].includes(u)) return CARGOS_ORDEM[2];
+      if (["DES", "DESBRAVADOR", "DESBRAVADOR(A)"].includes(u)) return CARGOS_ORDEM[3];
+      return CARGOS_ORDEM[3];
+    }
+
+    function processarBackupJson(textoJson) {
+      try {
+        const raiz = JSON.parse(textoJson);
+        const clube = (state.nomeClube || "").trim() || raiz.nomeClube || "Arautos da Verdade";
+        const unidade = raiz.nomeUnidade || "Unidade";
+        const inicio = raiz.dataInicioIso || new Date().toISOString().slice(0, 10);
+        const fim = raiz.dataFimIso || new Date().toISOString().slice(0, 10);
+
+        const membrosArr = Array.isArray(raiz.membros) ? raiz.membros : [];
+        const cadastro = new Map();
+        const pontosMap = new Map();
+
+        membrosArr.forEach((m, i) => {
+          const id = String(m.id || `m_${i}`);
+          const nome = String(m.nome || `Integrante ${i + 1}`);
+          const cargo = resolverCargo(m.cargo);
+          cadastro.set(id, { id, nome, cargo, foto: m.fotoUri || null });
+          pontosMap.set(id, 0);
+        });
+
+        const checkIns = Array.isArray(raiz.checkIns) ? raiz.checkIns : [];
+        checkIns.forEach((ci) => {
+          const info = cadastro.get(String(ci.membroId));
+          if (!info) return;
+          let soma = 0;
+          if (Array.isArray(ci.lancamentosPorDia) && ci.lancamentosPorDia.length > 0) {
+            ci.lancamentosPorDia.forEach((dia) => {
+              const pHor = Number(dia.pontosHorario || 0);
+              const pKit = Number(dia.pontosKit || 0);
+              const pLen = Number(dia.pontosLenco || 0);
+              const amigos = Number(dia.amigosTrazidos || 0);
+              soma += pHor + pKit + pLen + amigos * PONTOS_AMIGO;
+            });
+          } else {
+            if (ci.fotoFacialUri) soma += info.cargo.hor;
+            if (ci.fotoMaterialUri) soma += info.cargo.mat;
+            if (ci.fotoLencoUri) soma += 300;
+          }
+          pontosMap.set(info.id, (pontosMap.get(info.id) || 0) + soma);
+        });
+
+        const integrantes = Array.from(cadastro.values())
+          .map((m) => ({
+            codigo: m.id,
+            nome: m.nome,
+            unidade,
+            cargo: m.cargo,
+            pontos: pontosMap.get(m.id) || 0,
+            foto: m.foto
+          }))
+          .sort((a, b) => a.cargo.ordem - b.cargo.ordem || b.pontos - a.pontos || a.nome.localeCompare(b.nome));
+
+        let total = integrantes.reduce((acc, item) => acc + item.pontos, 0);
+        if (cadastro.size >= 6) total += 500;
+        if (Array.isArray(raiz.convidados)) total += Math.min(raiz.convidados.length, 2) * 2000;
+
+        const ativ = raiz.atividades || {};
+        if (ativ.escolaSabatinaCompleta) total += 500;
+        if (ativ.escolaSabatinaKit) total += 500;
+        if (ativ.escolaSabatinaHorario) total += 500;
+        if (ativ.cultoDivino) total += 500;
+        if (ativ.cultoJa) total += 500;
+        if (ativ.visitarPessoaEOrar) total += 1000;
+
+        return {
+          chave: `${clube.trim().toLowerCase()}|${unidade.trim().toLowerCase()}`,
+          clube,
+          unidade,
+          inicio,
+          fim,
+          pontuacaoTotal: total,
+          integrantes
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    function avaliarEstrelas(pontos, maiorReferencia) {
+      const cfg = state.configEstrelas || estadoPadrao.configEstrelas;
+      const total5 = parseInt(String(cfg.valorTotal5 || "").replace(/\D/g, ""), 10);
+      const base = !Number.isNaN(total5) && total5 > 0 ? total5 : maiorReferencia;
+      const pctCalc = base > 0 ? Math.max(0, Math.min(100, Math.round((pontos / base) * 100))) : (pontos > 0 ? 100 : 0);
+
+      const faixas = Array.isArray(cfg.faixas) ? cfg.faixas : estadoPadrao.configEstrelas.faixas;
+      const comValor = faixas
+        .map((f) => ({ ...f, ptsNum: parseInt(String(f.valor || "").replace(/\D/g, ""), 10) }))
+        .filter((f) => !Number.isNaN(f.ptsNum))
+        .sort((a, b) => b.ptsNum - a.ptsNum);
+
+      if (comValor.length > 0) {
+        const match = comValor.find((f) => pontos >= f.ptsNum);
+        if (match) {
+          const pctVal = parseFloat(String(match.pct || "").replace(",", "."));
+          const pctMostrar = Number.isNaN(pctVal) ? pctCalc : Math.max(0, Math.min(100, Math.round(pctVal)));
+          return {
+            estrelas: match.estrelas,
+            simbolo: "★".repeat(match.estrelas),
+            pct: pctMostrar,
+            descricao: `${match.estrelas}★ • ${match.ptsNum} pts • ${match.pct || pctMostrar}%`
+          };
+        }
+      }
+
+      const comPct = faixas
+        .map((f) => ({ ...f, pctNum: parseFloat(String(f.pct || "").replace(",", ".")) }))
+        .filter((f) => !Number.isNaN(f.pctNum))
+        .sort((a, b) => b.pctNum - a.pctNum);
+
+      if (comPct.length > 0) {
+        const matchPct = comPct.find((f) => pctCalc >= f.pctNum) || comPct[comPct.length - 1];
+        const ptsTxt = matchPct.valor ? ` • ${matchPct.valor} pts` : "";
+        return {
+          estrelas: matchPct.estrelas,
+          simbolo: "★".repeat(matchPct.estrelas),
+          pct: pctCalc,
+          descricao: `${matchPct.estrelas}★${ptsTxt} • ${matchPct.pct || pctCalc}%`
+        };
+      }
+
+      const est = pctCalc >= 80 ? 5 : pctCalc >= 60 ? 4 : pctCalc >= 40 ? 3 : pctCalc >= 20 ? 2 : 1;
+      return { estrelas: est, simbolo: "★".repeat(est), pct: pctCalc, descricao: `${est}★ • ${pctCalc}%` };
+    }
+
+    function atualizarCabecalho() {
+      const unidades = [...state.unidades].sort((a, b) => b.pontuacaoTotal - a.pontuacaoTotal);
+      const eventos = state.eventos || [];
+      document.getElementById("resumoContadores").textContent = `${unidades.length} unidade(s) • ${eventos.length} evento(s)`;
+
+      const partes = [];
+      if (state.nomeClube && state.nomeClube.trim()) partes.push(`Clube: ${state.nomeClube.trim()}`);
+      if (state.nomeDiretor && state.nomeDiretor.trim()) partes.push(`Diretor: ${state.nomeDiretor.trim()}`);
+      const elId = document.getElementById("resumoIdentificacao");
+      if (partes.length > 0) {
+        elId.textContent = partes.join(" • ");
+        elId.classList.remove("hidden");
+      } else {
+        elId.classList.add("hidden");
+      }
+    }
+
+    function renderizarRanking() {
+      const container = document.getElementById("conteudoRanking");
+      const unidades = [...state.unidades].sort((a, b) => b.pontuacaoTotal - a.pontuacaoTotal);
+
+      if (unidades.length === 0) {
+        container.innerHTML = `
+          <div class="card">
+            Importe os arquivos .json de backup dos conselheiros ou configure os valores e porcentagens na aba Cinco Estrelas.
+          </div>
+        `;
+        return;
+      }
+
+      const maiorUnidade = Math.max(...unidades.map((u) => u.pontuacaoTotal), 0);
+      const todosIntegrantes = unidades.flatMap((u) => u.integrantes);
+      const maiorIndividual = Math.max(...todosIntegrantes.map((i) => i.pontos), 0);
+
+      const destaque = unidades[0];
+      const estDestaque = avaliarEstrelas(destaque.pontuacaoTotal, maiorUnidade);
+
+      let cargosDestaqueHtml = "";
+      CARGOS_ORDEM.forEach((cargo) => {
+        const campeao = todosIntegrantes
+          .filter((i) => i.cargo.key === cargo.key)
+          .sort((a, b) => b.pontos - a.pontos)[0];
+        const estC = campeao ? avaliarEstrelas(campeao.pontos, maiorIndividual) : null;
+        cargosDestaqueHtml += `
+          <div class="cargo-card">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="avatar">${campeao ? campeao.nome.slice(0, 1).toUpperCase() : "•"}</span>
+              <div>
+                <div style="font-size:11px;font-weight:700;color:${cargo.cor};">${cargo.singular} • ${estC ? estC.simbolo : "★"}</div>
+                <div style="font-size:13px;font-weight:700;color:var(--cabecalho);">
+                  ${campeao ? `${campeao.nome} (${campeao.unidade})` : "Nenhum registrado"}
+                </div>
+                ${estC ? `<div style="font-size:11px;color:var(--azul);">${estC.pct}% • ${estC.descricao}</div>` : ""}
+              </div>
+            </div>
+            <div style="font-weight:700;color:${cargo.cor};">${campeao ? campeao.pontos : 0} pts</div>
+          </div>
+        `;
+      });
+
+      let unidadesHtml = "";
+      unidades.forEach((uni, idx) => {
+        const estU = avaliarEstrelas(uni.pontuacaoTotal, maiorUnidade);
+        let gruposHtml = "";
+
+        CARGOS_ORDEM.forEach((cargo) => {
+          const lista = uni.integrantes.filter((i) => i.cargo.key === cargo.key);
+          if (lista.length > 0) {
+            const itens = lista.map((intg) => {
+              const estI = avaliarEstrelas(intg.pontos, maiorIndividual);
+              return `
+                <div class="membro-item">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="avatar">${intg.nome.slice(0, 1).toUpperCase()}</span>
+                    <div>
+                      <div style="font-size:13px;font-weight:600;color:var(--cabecalho);">${intg.nome}</div>
+                      <div style="font-size:11px;color:var(--azul);">${estI.simbolo} • ${estI.pct}% (${estI.descricao})</div>
+                    </div>
+                  </div>
+                  <div style="font-weight:700;color:var(--cabecalho);">${intg.pontos} pts</div>
+                </div>
+              `;
+            }).join("");
+
+            gruposHtml += `
+              <div class="grupo-cargo">
+                <div style="font-size:12px;font-weight:700;color:${cargo.cor};">${cargo.label}</div>
+                ${itens}
+              </div>
+            `;
+          }
+        });
+
+        unidadesHtml += `
+          <div class="unidade-card ${idx === 0 ? "primeiro" : ""}">
+            <div class="flex-between">
+              <div>
+                <div style="font-size:15px;font-weight:700;color:var(--cabecalho);">${idx + 1}º LUGAR — ${uni.unidade}</div>
+                <div style="font-size:12px;color:var(--azul);font-weight:600;">${uni.clube} • ${uni.inicio} a ${uni.fim}</div>
+                <div style="font-size:11px;color:var(--laranja);font-weight:600;">${estU.simbolo} • ${estU.pct}% • ${estU.descricao}</div>
+              </div>
+              <div style="font-size:15px;font-weight:700;color:var(--verde);">${uni.pontuacaoTotal} pts</div>
+            </div>
+            <div class="progress-bg claro">
+              <div class="progress-fill verde" style="width:${estU.pct}%;"></div>
+            </div>
+            ${gruposHtml}
+          </div>
+        `;
+      });
+
+      container.innerHTML = `
+        <div class="card quadro-estrelas">
+          <div style="font-weight:700;color:var(--laranja);">★★★★★ QUADRO DE ESTRELAS</div>
+          <div class="destaque-unidade">
+            <div class="flex-between">
+              <div>
+                <div style="font-size:11px;color:var(--ouro);font-weight:700;">Unidade • ${estDestaque.simbolo}</div>
+                <div style="font-size:15px;font-weight:700;">${destaque.unidade}</div>
+              </div>
+              <div style="font-size:15px;color:var(--ouro);font-weight:700;">${destaque.pontuacaoTotal} pts</div>
+            </div>
+            <div class="progress-bg">
+              <div class="progress-fill" style="width:${estDestaque.pct}%;"></div>
+            </div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.9);">${estDestaque.pct}% • ${estDestaque.descricao}</div>
+          </div>
+          ${cargosDestaqueHtml}
+        </div>
+        <div style="font-weight:700;color:var(--cabecalho);">Classificação Geral das Unidades (${unidades.length})</div>
+        ${unidadesHtml}
+      `;
+    }
+
+    function desenharTracosEmCanvas(canvasEl, tracos) {
+      const ctx = canvasEl.getContext("2d");
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      if (!Array.isArray(tracos) || tracos.length === 0) return;
+
+      let maxX = 1;
+      let maxY = 1;
+      tracos.forEach((traco) => traco.forEach(([x, y]) => {
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }));
+
+      const pad = 8;
+      const escala = Math.max(0.05, Math.min((canvasEl.width - pad * 2) / maxX, (canvasEl.height - pad * 2) / maxY));
+      ctx.strokeStyle = "#0D2B52";
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      tracos.forEach((traco) => {
+        if (traco.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(pad + traco[0][0] * escala, pad + traco[0][1] * escala);
+          for (let i = 1; i < traco.length; i++) {
+            ctx.lineTo(pad + traco[i][0] * escala, pad + traco[i][1] * escala);
+          }
+          ctx.stroke();
+        }
+      });
+    }
+
+    function renderizarEventos() {
+      const listaEl = document.getElementById("listaEventos");
+      const eventos = state.eventos || [];
+      if (eventos.length === 0) {
+        listaEl.innerHTML = "";
+        return;
+      }
+
+      listaEl.innerHTML = eventos.map((ev) => `
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="flex-between">
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${ev.foto ? `<img src="${ev.foto}" class="avatar" alt="Foto evento" />` : `<span class="avatar">EV</span>`}
+              <div>
+                <div style="font-weight:700;color:var(--cabecalho);">${ev.nome}</div>
+                <div style="font-size:12px;color:var(--azul);font-weight:600;">${ev.data} • ${(ev.assinaturas || []).length} assinatura(s)</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-vermelho no-print" onclick="removerEvento('${ev.id}')">Excluir</button>
+          </div>
+          ${ev.resumo ? `<div style="font-size:13px;color:var(--cabecalho);">${ev.resumo}</div>` : ""}
+          ${(ev.assinaturas || []).map((ass, idx) => `
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--cabecalho);">Assinatura: ${ass.assinante}</div>
+              <canvas id="ev_ass_${ev.id}_${idx}" class="traco-preview" width="420" height="70"></canvas>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+
+      eventos.forEach((ev) => {
+        (ev.assinaturas || []).forEach((ass, idx) => {
+          const c = document.getElementById(`ev_ass_${ev.id}_${idx}`);
+          if (c) desenharTracosEmCanvas(c, ass.tracos);
+        });
+      });
+    }
+
+    window.removerEvento = function (id) {
+      state.eventos = (state.eventos || []).filter((e) => e.id !== id);
+      salvarEstado();
+      renderizarEventos();
+    };
+
+    function renderizarCincoEstrelas() {
+      const cfg = state.configEstrelas || estadoPadrao.configEstrelas;
+      document.getElementById("valorTotal5Estrelas").value = cfg.valorTotal5 || "";
+      const wrap = document.getElementById("camposFaixasEstrelas");
+      const faixas = Array.isArray(cfg.faixas) ? cfg.faixas : estadoPadrao.configEstrelas.faixas;
+
+      wrap.innerHTML = faixas.map((f) => `
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:13px;font-weight:700;color:var(--cabecalho);">
+            ${"★".repeat(f.estrelas)} (${f.estrelas} ${f.estrelas === 1 ? "estrela" : "estrelas"})
+          </div>
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="valEstrela${f.estrelas}">Valor (${f.estrelas}★)</label>
+              <input type="number" id="valEstrela${f.estrelas}" value="${f.valor || ""}" placeholder="Pontos" />
+            </div>
+            <div>
+              <label class="field-label" for="pctEstrela${f.estrelas}">Porcentagem (%)</label>
+              <input type="text" inputmode="decimal" id="pctEstrela${f.estrelas}" value="${f.pct || ""}" placeholder="%" />
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function configurarAssinaturaCanvas() {
+      const canvas = document.getElementById("canvasAssinatura");
+      const ctx = canvas.getContext("2d");
+
+      function pos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = ((clientX - rect.left) / rect.width) * canvas.width;
+        const y = ((clientY - rect.top) / rect.height) * canvas.height;
+        return [x, y];
+      }
+
+      function iniciar(e) {
+        e.preventDefault();
+        desenhando = true;
+        tracoAtual = [pos(e)];
+      }
+
+      function mover(e) {
+        if (!desenhando) return;
+        e.preventDefault();
+        const pt = pos(e);
+        tracoAtual.push(pt);
+        desenharTracosEmCanvas(canvas, [...tracosRascunho, tracoAtual]);
+      }
+
+      function terminar() {
+        if (!desenhando) return;
+        desenhando = false;
+        if (tracoAtual.length > 0) {
+          tracosRascunho.push(tracoAtual);
+          tracoAtual = [];
+        }
+        desenharTracosEmCanvas(canvas, tracosRascunho);
+      }
+
+      canvas.addEventListener("mousedown", iniciar);
+      canvas.addEventListener("mousemove", mover);
+      window.addEventListener("mouseup", terminar);
+      canvas.addEventListener("touchstart", iniciar, { passive: false });
+      canvas.addEventListener("touchmove", mover, { passive: false });
+      window.addEventListener("touchend", terminar);
+
+      document.getElementById("btnLimparTraco").addEventListener("click", () => {
+        tracosRascunho = [];
+        tracoAtual = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      });
+
+      document.getElementById("btnAddAssinatura").addEventListener("click", () => {
+        const todos = tracoAtual.length > 0 ? [...tracosRascunho, tracoAtual] : tracosRascunho;
+        if (todos.length === 0) {
+          alert("Faça a assinatura no quadro antes de adicionar.");
+          return;
+        }
+        const nome = (document.getElementById("nomeAssinante").value || "").trim() || `Assinatura ${tracosRascunho.length + 1}`;
+        window.__assinaturasEventoTemp = window.__assinaturasEventoTemp || [];
+        window.__assinaturasEventoTemp.push({ assinante: nome, tracos: todos });
+        tracosRascunho = [];
+        tracoAtual = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        document.getElementById("nomeAssinante").value = "";
+        document.getElementById("listaAssinaturasRascunho").textContent =
+          "Assinaturas adicionadas: " + window.__assinaturasEventoTemp.map((a) => a.assinante).join(", ");
+      });
+    }
+
+    function iniciarEventosUi() {
+      document.getElementById("btnAtivarApp").addEventListener("click", () => {
+        const digitada = document.getElementById("inputSenhaAtivacao").value;
+        if (digitada === SENHA_ATIVACAO) {
+          state.ativado = true;
+          salvarEstado();
+          mostrarApp();
+        } else {
+          document.getElementById("erroSenha").classList.remove("hidden");
+        }
+      });
+
+      const inputDir = document.getElementById("inputDiretor");
+      const inputClb = document.getElementById("inputClube");
+      inputDir.value = state.nomeDiretor || "";
+      inputClb.value = state.nomeClube || "";
+
+      inputDir.addEventListener("input", (e) => {
+        state.nomeDiretor = e.target.value;
+        salvarEstado();
+      });
+
+      inputClb.addEventListener("input", (e) => {
+        state.nomeClube = e.target.value;
+        salvarEstado();
+        renderizarRanking();
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const aba = Number(btn.getAttribute("data-aba"));
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          [0, 1, 2].forEach((idx) => {
+            const el = document.getElementById(`aba${idx}`);
+            if (idx === aba) el.classList.remove("hidden");
+            else el.classList.add("hidden");
+          });
+          if (aba === 0) renderizarRanking();
+          if (aba === 1) renderizarEventos();
+          if (aba === 2) renderizarCincoEstrelas();
+        });
+      });
+
+      const inputJson = document.getElementById("inputBackupsJson");
+      document.getElementById("btnPuxarBackups").addEventListener("click", () => inputJson.click());
+      inputJson.addEventListener("change", async (e) => {
+        const arquivos = Array.from(e.target.files || []);
+        if (arquivos.length === 0) return;
+
+        const mapa = new Map((state.unidades || []).map((u) => [u.chave, u]));
+        let adicionados = 0;
+
+        for (const arq of arquivos) {
+          const texto = await arq.text();
+          const cons = processarBackupJson(texto);
+          if (cons) {
+            mapa.set(cons.chave, cons);
+            adicionados += 1;
+          }
+        }
+
+        if (adicionados > 0) {
+          state.unidades = Array.from(mapa.values());
+          salvarEstado();
+          renderizarRanking();
+          alert(`${adicionados} backup(s) contabilizado(s) no App Diretor Master!`);
+        } else {
+          alert("Nenhum arquivo de backup válido encontrado.");
+        }
+        inputJson.value = "";
+      });
+
+      document.getElementById("btnImprimirRanking").addEventListener("click", () => {
+        renderizarRanking();
+        renderizarEventos();
+        window.print();
+      });
+
+      document.getElementById("btnLimparTudo").addEventListener("click", () => {
+        state.unidades = [];
+        salvarEstado();
+        renderizarRanking();
+      });
+
+      document.getElementById("dataEvento").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("fotoEventoInput").addEventListener("change", (e) => {
+        const arq = e.target.files && e.target.files[0];
+        if (!arq) return;
+        const reader = new FileReader();
+        reader.onload = () => { fotoEventoBase64 = reader.result; };
+        reader.readAsDataURL(arq);
+      });
+
+      document.getElementById("btnSalvarEvento").addEventListener("click", () => {
+        const nome = (document.getElementById("nomeEvento").value || "").trim();
+        if (!nome) {
+          alert("Informe o nome do evento.");
+          return;
+        }
+        const novo = {
+          id: String(Date.now()),
+          nome,
+          data: document.getElementById("dataEvento").value || new Date().toISOString().slice(0, 10),
+          resumo: (document.getElementById("resumoEvento").value || "").trim(),
+          foto: fotoEventoBase64,
+          assinaturas: [...(window.__assinaturasEventoTemp || [])]
+        };
+        state.eventos = [novo, ...(state.eventos || [])];
+        salvarEstado();
+        renderizarEventos();
+
+        document.getElementById("nomeEvento").value = "";
+        document.getElementById("resumoEvento").value = "";
+        document.getElementById("fotoEventoInput").value = "";
+        document.getElementById("listaAssinaturasRascunho").textContent = "";
+        fotoEventoBase64 = null;
+        window.__assinaturasEventoTemp = [];
+        alert("Evento salvo!");
+      });
+
+      document.getElementById("btnSalvarEstrelas").addEventListener("click", () => {
+        state.configEstrelas = {
+          valorTotal5: (document.getElementById("valorTotal5Estrelas").value || "").trim(),
+          faixas: [5, 4, 3, 2, 1].map((est) => ({
+            estrelas: est,
+            valor: (document.getElementById(`valEstrela${est}`).value || "").trim(),
+            pct: (document.getElementById(`pctEstrela${est}`).value || "").trim()
+          }))
+        };
+        salvarEstado();
+        renderizarRanking();
+        alert("Valores e porcentagens salvos!");
+      });
+
+      configurarAssinaturaCanvas();
+    }
+
+    function mostrarApp() {
+      document.getElementById("telaBloqueio").classList.add("hidden");
+      document.getElementById("appPrincipal").classList.remove("hidden");
+      atualizarCabecalho();
+      renderizarRanking();
+      renderizarEventos();
+      renderizarCincoEstrelas();
+    }
+
+    iniciarEventosUi();
+    if (state.ativado) {
+      mostrarApp();
+    } else {
+      document.getElementById("telaBloqueio").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
