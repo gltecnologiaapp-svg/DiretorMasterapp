@@ -372,7 +372,7 @@
         </div>
         <div class="header-title" style="color:var(--cabecalho);">App Diretor Master</div>
         <p style="font-size:13px;color:var(--azul);">
-          Digite a senha de licença para ativar o aplicativo. Após ativado, não será necessário digitar novamente neste aparelho.
+          Digite a senha de licença para ativar o aplicativo. Após ativado, continua funcionando offline neste aparelho.
         </p>
         <div>
           <label class="field-label" for="inputSenhaAtivacao">Senha de ativação</label>
@@ -499,6 +499,25 @@
     const STORAGE_KEY = 'diretor_master_html_v2_state';
     const PONTOS_AMIGO = 500;
 
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("Service Worker não registrado:", err);
+        });
+      });
+    }
+
+    function clonarObjeto(obj) {
+      if (typeof structuredClone === "function") {
+        return structuredClone(obj);
+      }
+      return JSON.parse(JSON.stringify(obj));
+    }
+
     function obterDeviceIdWeb() {
       let id = localStorage.getItem('gl_device_id_v1');
       if (!id) {
@@ -516,9 +535,9 @@
 
       const deviceId = obterDeviceIdWeb();
       const deviceKey = deviceId.replace(/[.#$/[\]]/g, '_');
-      const endpoint = `${FIREBASE_URL}/licencas/${encodeURIComponent(senha)}.json`;
+      const baseLicencaUrl = `${FIREBASE_URL}/licencas/${encodeURIComponent(senha)}`;
 
-      const resp = await fetch(endpoint);
+      const resp = await fetch(`${baseLicencaUrl}.json`);
       const dados = await resp.json();
 
       if (!dados) {
@@ -543,20 +562,21 @@
       }
 
       const novoUsados = usadosAtual + 1;
-      aparelhos[deviceKey] = {
+      const registroAparelho = {
         device_id: deviceId,
         app: APP_ESPERADO,
         ativado_em: new Date().toISOString()
       };
 
-      await fetch(endpoint, {
-        method: 'PATCH',
+      await fetch(`${baseLicencaUrl}/aparelhos/${deviceKey}.json`, {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          usados: novoUsados,
-          bloqueada: novoUsados >= limite,
-          aparelhos
-        })
+        body: JSON.stringify(registroAparelho)
+      });
+      await fetch(`${baseLicencaUrl}/usados.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(novoUsados)
       });
 
       localStorage.setItem(CHAVE_LOCAL, JSON.stringify({ senha, app: APP_ESPERADO }));
@@ -605,23 +625,27 @@
     function carregarEstado() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(estadoPadrao);
+        if (!raw) return clonarObjeto(estadoPadrao);
         const parsed = JSON.parse(raw);
         return {
-          ...structuredClone(estadoPadrao),
+          ...clonarObjeto(estadoPadrao),
           ...parsed,
           configEstrelas: {
-            ...structuredClone(estadoPadrao.configEstrelas),
+            ...clonarObjeto(estadoPadrao.configEstrelas),
             ...(parsed.configEstrelas || {})
           }
         };
       } catch {
-        return structuredClone(estadoPadrao);
+        return clonarObjeto(estadoPadrao);
       }
     }
 
     function salvarEstado() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        alert("Aviso: limite de armazenamento local atingido.");
+      }
       atualizarCabecalho();
     }
 
