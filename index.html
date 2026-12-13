@@ -130,6 +130,27 @@
       resize: vertical;
     }
 
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrap input {
+      padding-right: 46px;
+    }
+    .btn-toggle-pass {
+      position: absolute;
+      right: 8px;
+      background: var(--azul-claro);
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--cabecalho);
+      line-height: 1;
+    }
+
     .tabs {
       display: flex;
       gap: 8px;
@@ -380,9 +401,12 @@
         <p style="font-size:13px;color:var(--azul);">
           Digite a senha de licença para ativar o aplicativo. Após ativado, continua funcionando offline neste aparelho.
         </p>
-        <div>
+        <div style="text-align:left;">
           <label class="field-label" for="inputSenhaAtivacao">Senha de ativação</label>
-          <input type="password" id="inputSenhaAtivacao" autocomplete="off" placeholder="Digite a senha" />
+          <div class="password-wrap">
+            <input type="password" id="inputSenhaAtivacao" autocomplete="off" placeholder="Digite a senha" />
+            <button type="button" class="btn-toggle-pass" title="Ver senha" onclick="toggleVisorSenha('inputSenhaAtivacao', this)">👁️</button>
+          </div>
         </div>
         <div id="erroSenha" class="erro-texto hidden"></div>
         <button type="button" class="btn btn-verde btn-full" id="btnAtivarApp">Ativar Aplicativo</button>
@@ -515,6 +539,20 @@
           console.warn("Service Worker não registrado:", err);
         });
       });
+    }
+
+    function toggleVisorSenha(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.textContent = "🙈";
+        btn.title = "Ocultar senha";
+      } else {
+        inp.type = "password";
+        btn.textContent = "👁️";
+        btn.title = "Ver senha";
+      }
     }
 
     function escapeHtml(texto) {
